@@ -1,29 +1,11 @@
-# UniFetch 3 - quick start
+# UniFetch 4 — Quick start
 
-1. Extract UniFetch-v3.0.0-Chrome.zip to a permanent folder.
-2. Open chrome://extensions and turn on Developer mode.
-3. Click Load unpacked and choose this UniFetch folder (the one containing manifest.json).
+First run Setup Windows.cmd or Setup Mac.command in the parent folder. This one-time setup installs the local helper. Then open chrome://extensions, enable Developer mode, choose Load unpacked, and select this UniFetch folder.
 
-Pin UniFetch, open a YouTube video, and click the extension. The current link is detected automatically. Choose a quality and click Download video. The small blue button at the bottom-right of YouTube opens Chrome's side panel. The moon/sun button switches themes.
+Chrome starts the helper automatically afterward. Keep the extracted folder and Chrome running during downloads. YouTube files save directly to Downloads / UniFetch; Show file opens Explorer or Finder. The popup can close while downloading.
 
-No helper, Python, FFmpeg, Node.js, setup script, account, or external server is needed. All libraries are already bundled. Requires desktop Chrome 120+ and internet access.
+Open a YouTube video and click UniFetch to capture the link. The bottom-right button opens the side panel. The moon/sun button switches themes. Direct file links use Chrome's download manager; its save-location setting applies only to those links.
 
-Keep Chrome running during downloads. You can close the popup. Files save through Chrome, normally in Downloads / UniFetch. Settings controls whether to ask where to save.
+No online service or account is needed. Source speed depends on YouTube and your connection. Limits: one YouTube job, 256 MiB combined media, public finished videos only. No protected media, cookies, playlists or verification bypass. Some videos may be unavailable. Save only authorized media.
 
-## Limits
-
-YouTube support is experimental. Verification-required videos can fail even after downloading begins. UniFetch does not bypass verification or sign-in. A failed stream is not saved as a successful partial file.
-
-YouTube downloads are limited to 256 MiB of combined input and 10 minutes of processing. Choose lower quality or a shorter video if needed. Live, upcoming, private, paid, DRM-protected videos, playlists and arbitrary websites are unsupported. Direct .mp4, .webm, .m4v and .mov links also work.
-
-Use only for media you are authorized to download.
-
-## Updates
-
-Download the new ZIP, extract it, then reload the extension at chrome://extensions. Refresh already-open YouTube pages. Keep the extracted folder in place. If Chrome is using an older worker, the interface offers Reload UniFetch after active downloads finish.
-
-## Libraries and source
-
-Third-party notices: vendor/THIRD-PARTY.txt. Licenses: vendor/licenses.
-Unmodified Mediabunny MPL-2.0 source: vendor/sources/mediabunny.
-Source, complete guide and verification details: https://github.com/maripilikhith/UnitFetch
+For updates, rerun setup, reload the extension and refresh YouTube. More details: https://github.com/maripilikhith/UnitFetch

@@ -91,11 +91,11 @@ export async function handleMessage(message, sender) {
       const job = (await history()).find(j=>j.id===message.id);
       if (!job || job.status!=='complete') throw new Error('This file is not ready.');
       if (job.downloadId != null) await chrome.downloads.show(job.downloadId);
-      else throw new Error('This is a download from an older version. Find it in Downloads / UniFetch.');
+      else await browserRequest('reveal',{id:job.id});
       return {ok:true};
     }
     case 'CLEAR_HISTORY': {
-      await clearHistory(); return {ok:true};
+      await browserRequest('clear_history').catch(()=>{});await clearHistory(); return {ok:true};
     }
     case 'SAVE_SETTINGS': return saveSettings(message.settings);
     case 'CLEAR_PREVIEW': await chrome.storage.session.remove('candidate'); return {ok:true};

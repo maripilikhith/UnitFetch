@@ -3,7 +3,7 @@ const path=require('node:path');
 const assert=require('node:assert/strict');
 const crypto=require('node:crypto');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const root=path.resolve('UniFetch');
+let root=path.resolve('UniFetch');
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.json')));
 const id=[...crypto.createHash('sha256').update(Buffer.from(manifest.key,'base64')).digest('hex').slice(0,32)].map(c=>String.fromCharCode(97+parseInt(c,16))).join('');
 const origin=`chrome-extension://${id}`;
@@ -22,6 +22,7 @@ function candidate(videoId) {
 }
 
 (async()=>{
+  const serviceFixture=await require('./test-service.cjs')();root=serviceFixture.root;
   fs.mkdirSync('test-results',{recursive:true});
   const context=await chromium.launchPersistentContext(path.resolve(`.tools/profiles/v2-${Date.now()}`),{
     executablePath:process.env.TEST_BROWSER || chromium.executablePath(),headless:true,timeout:30000,
@@ -122,5 +123,5 @@ function candidate(videoId) {
     console.error(error);
     for(const [index,page] of context.pages().entries())await page.screenshot({path:`test-results/v2-error-${index}.png`}).catch(()=>{});
     throw error;
-  } finally {await context.close();}
+  } finally {await context.close();serviceFixture.close();}
 })().catch(()=>{process.exitCode=1;});

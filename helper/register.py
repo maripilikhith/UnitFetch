@@ -4,7 +4,10 @@ import hashlib
 import json
 from pathlib import Path
 import sys
-import winreg
+import os
+import shlex
+import shutil
+if os.name=='nt': import winreg
 
 ROOT = Path(__file__).resolve().parent
 MANIFEST = ROOT.parent / 'UniFetch' / 'manifest.json'
@@ -16,15 +19,29 @@ def extension_id(key):
 
 def register():
     config=json.loads(MANIFEST.read_text(encoding='utf-8'));identifier=extension_id(config['key'])
-    launcher=ROOT/'host.bat';launcher.write_text(f'@echo off\n"{sys.executable}" -u "%~dp0host.py" %*\n',encoding='utf-8')
+    if os.name=='nt':
+        launcher=ROOT/'host.bat';launcher.write_text(f'@echo off\n"{sys.executable}" -u "%~dp0native_host.py" %*\n',encoding='utf-8')
+    else:
+        launcher=ROOT/'host.sh';launcher.write_text('#!/bin/sh\nexec '+shlex.quote(sys.executable)+' -u '+shlex.quote(str(ROOT/'native_host.py'))+' "$@"\n',encoding='utf-8');launcher.chmod(0o755)
     native_manifest=ROOT/'com.unifetch.downloader.json'
     native_manifest.write_text(json.dumps({'name':'com.unifetch.downloader','description':'UniFetch local video download helper','path':str(launcher),'type':'stdio','allowed_origins':[f'chrome-extension://{identifier}/']},indent=2),encoding='utf-8')
-    for registry_path in KEYS:
-        with winreg.CreateKey(winreg.HKEY_CURRENT_USER,registry_path) as key: winreg.SetValueEx(key,'',0,winreg.REG_SZ,str(native_manifest))
+    if os.name=='nt':
+        for registry_path in KEYS:
+            with winreg.CreateKey(winreg.HKEY_CURRENT_USER,registry_path) as key: winreg.SetValueEx(key,'',0,winreg.REG_SZ,str(native_manifest))
+    elif sys.platform=='darwin':
+        for folder in ('Google/Chrome','Google/Chrome for Testing','Chromium'):
+            target=Path.home()/'Library/Application Support'/folder/'NativeMessagingHosts'/native_manifest.name
+            target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(native_manifest,target)
+    else:raise RuntimeError('This installer supports Windows and macOS.')
     print(f'Registered UniFetch helper for extension {identifier}');print(f'Load unpacked: {MANIFEST.parent}')
 
 def unregister():
     target=str(ROOT/'com.unifetch.downloader.json')
+    if os.name!='nt':
+        for folder in ('Google/Chrome','Google/Chrome for Testing','Chromium'):
+            manifest=Path.home()/'Library/Application Support'/folder/'NativeMessagingHosts/com.unifetch.downloader.json'
+            if manifest.exists() and json.loads(manifest.read_text(encoding='utf-8')).get('path')==str(ROOT/'host.sh'):manifest.unlink()
+        print('Helper registration removed. Downloaded videos were kept.');return
     for registry_path in KEYS:
         try:
             with winreg.OpenKey(winreg.HKEY_CURRENT_USER,registry_path) as key: current=winreg.QueryValueEx(key,'')[0]

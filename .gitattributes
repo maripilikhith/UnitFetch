@@ -13,3 +13,6 @@
 *.webm binary
 # Generated bundle includes upstream template-string whitespace.
 UniFetch/vendor/engine.js whitespace=-trailing-space
+
+*.command text eol=lf
+*.sh text eol=lf

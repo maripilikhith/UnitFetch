@@ -108,11 +108,11 @@ async function refresh() {
   applySettings(state.settings);renderHistory(state.history);applyCandidate(state.candidate);return state;
 }
 async function connect() {
-  $('#connection').className='connection';$('#connection span').textContent='Starting browser engine...';
+  $('#connection').className='connection';$('#connection span').textContent='Connecting to helper...';
   try {
-    await request('CONNECT');$('#connection').className='connection ready';$('#connection span').textContent='Ready - runs in Chrome';
-    $('#helper-detail').textContent='Everything runs in Chrome. Video + audio downloads are limited to 256 MB. Some YouTube videos require verification and cannot be downloaded.';
-  }catch(error){$('#connection').className='connection error';$('#connection span').textContent='Browser engine unavailable';$('#helper-detail').textContent=error.message;}
+    const connection=await request('CONNECT');$('#connection').className='connection ready';$('#connection span').textContent='Local helper connected';
+    $('#helper-detail').textContent='Videos download directly to Downloads / UniFetch. Chrome starts the helper automatically.';
+  }catch(error){$('#connection').className='connection error';$('#connection span').textContent='Helper setup needed';$('#helper-detail').textContent=error.message;}
 }
 async function inspectCurrent({automatic=false}={}) {
   let source;

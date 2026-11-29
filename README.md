@@ -1,81 +1,52 @@
-# UniFetch 3 - Chrome edition
+# UniFetch 4 — Windows & Mac
 
-Download the ZIP, extract it, and load the **UniFetch** folder in Chrome. **No helper, Python, FFmpeg, Node.js, setup script, or server is needed.**
+A Chrome extension that detects the current YouTube video and downloads directly to your computer using a local helper. No hosting account, server, tunnel, or always-open terminal is needed after setup.
 
-[Download UniFetch-v3.0.0-Chrome.zip](https://github.com/maripilikhith/UnitFetch/releases/download/v3.0.0/UniFetch-v3.0.0-Chrome.zip) | [Releases](https://github.com/maripilikhith/UnitFetch/releases)
+[Download Windows + Mac ZIP](https://github.com/maripilikhith/UnitFetch/releases/download/v4.0.0/UniFetch-v4.0.0-Windows-Mac.zip) · [Releases](https://github.com/maripilikhith/UnitFetch/releases)
 
-<img src="docs/images/unifetch-popup.png" alt="UniFetch Chrome edition in light mode" width="360"> <img src="docs/images/unifetch-dark.png" alt="UniFetch Chrome edition in dark mode" width="360">
+## Install once
 
-## Install in Chrome
+1. Download the ZIP and extract it to a permanent folder.
+2. Run **Setup Windows.cmd** on Windows, or **Setup Mac.command** on your Mac. Setup downloads private Python and download-engine dependencies, and uses Node.js 22+ if installed or downloads a private copy and registers the helper for your Chrome account. No administrator access is normally required. If an organizational Application Control policy blocks the downloaded runtime, install an approved Python 3.11+ and rerun setup; do not disable security controls.
+3. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the **UniFetch** subfolder containing `manifest.json`.
+4. Pin UniFetch. Open a YouTube video, click the extension, choose a quality, and download.
 
-1. Download the ZIP above and **extract** it to a permanent folder.
-2. Open `chrome://extensions` and enable **Developer mode**.
-3. Click **Load unpacked** and select the extracted **UniFetch** folder containing `manifest.json`.
+GitHub **Code → Download ZIP** also works: run setup in the extracted repository, then load its UniFetch subfolder. Chrome cannot register a native helper through Load unpacked alone, so step 2 is required once. Keep the extracted folder in place. If you move it, rerun setup and reload the extension.
 
-Pin UniFetch from Chrome's extensions menu. Open a YouTube video and click UniFetch: it picks up the link automatically. Choose a format and click **Download video**. The small bottom-right button on YouTube opens Chrome's side panel.
+On macOS, if the downloaded command is blocked, use Finder's Open action or the approval offered in System Settings → Privacy & Security for this specific file. Do not disable Gatekeeper. If the ZIP extractor lost executable permissions, open Terminal, type `bash `, drag **Setup Mac.command** onto it, and press Return. The installer selects Apple Silicon or Intel automatically.
 
-Chrome loads an extracted folder, not the ZIP itself. Keep that folder in place. If using GitHub's **Code > Download ZIP**, select the **UniFetch** subfolder inside the extracted repository. All runtime libraries are already included.
+After setup, Chrome starts the helper automatically. You can close the popup during a download; keep Chrome and the computer running. Files save in **Downloads / UniFetch**. The save-location preference applies to direct file links; YouTube files use that fixed local folder. **Show file** reveals them in Explorer or Finder.
 
-Requirements: desktop Chrome 120 or newer and an internet connection. There is no account or helper setup. Managed browsers may disable Developer mode.
+## Features and speed
 
-## What works
+- Automatic YouTube link detection, pasted links, bottom-right page button, and Chrome side panel.
+- White/light-blue and dark themes, quality choices, progress, speed, cancellation, and recent history.
+- Public, finished YouTube videos with video and stereo audio, in MP4 or WebM.
+- Downloads travel directly from the source to your computer. There is no tunnel bandwidth limit or browser-to-server retransfer. Up to four media fragments can download concurrently when the source uses fragments.
+- Direct MP4, WebM, M4V and MOV links still use Chrome's download manager.
 
-- Automatic current YouTube video detection; pasted watch, short, Shorts, and embed links.
-- Chrome side panel, bottom-right page launcher, and automatic navigation tracking.
-- White/light-blue and navy dark themes shared across the popup and panel.
-- MP4/WebM quality selection with compatible video and audio paired together.
-- Anonymous YouTube extraction, supported media transport, and lossless merging inside Chrome.
-- Direct MP4, WebM, M4V, and MOV file downloads through Chrome's download manager.
-- Progress, cancellation, recent history, preferred quality, save-location choice, and file shortcuts.
+Actual speed depends on YouTube, your connection and the selected format; no fixed speed is guaranteed. This release keeps a **256 MiB combined media limit**, ten-minute source-download deadline, and two-minute merge deadline because its lossless merger buffers media in memory. Select lower quality for long videos.
 
-One YouTube download runs at a time. You may close the popup while downloading, but keep Chrome running. Files normally save to **Downloads / UniFetch**, or Chrome asks where to save when that preference is enabled.
+No playlists, live/upcoming videos, private/paid/DRM-protected media, imported browser cookies, or verification bypass. YouTube can still reject individual videos or connections. Save only videos you are authorized to download.
 
-## YouTube support is experimental and limited
+## Compatibility and updates
 
-**Loading the extension does not guarantee every YouTube video can be downloaded.** YouTube can require verification before playback or partway through a download. UniFetch stops and reports an error; it does not import cookies, bypass sign-in or verification, or save partial streams as successful downloads.
+Windows x64 and macOS Apple Silicon/Intel installers are included. macOS CI targets macOS 15 on both architectures; older Macs are not independently validated. Requires desktop Chrome 120+; browser testing uses current Chrome for Testing.
 
-The live sample test detected formats and received media, but YouTube required verification before completion. Complete browser merging and saving were verified with original test media. See [test results](TEST-RESULTS.md) for the distinction.
+To update, finish active downloads, replace the files, rerun the setup for your OS, click **Reload** at `chrome://extensions`, and refresh YouTube. The extension ID stays the same. Setup needs internet access and downloads several runtime archives on first use.
 
-- YouTube downloads have a **256 MiB combined input limit** and a **10-minute processing limit**. Oversized known formats are omitted. Unknown-size streams stop at the limit. Browser memory use is higher than the file size during merging.
-- Live, upcoming, private, paid, DRM-protected, and verification-required videos are unsupported.
-- Playlists, arbitrary website extraction, and standalone HLS/DASH links are unsupported.
-- Some codecs may not play in every external player even when their container is supported.
-- Save only videos you are authorized to download.
-
-## Updating from v1/v2
-
-Finish active downloads, replace the extension folder, then click **Reload** at `chrome://extensions` and refresh YouTube. If moving to a different folder, choose **Load unpacked** for the new **UniFetch** folder. Review the requested permissions. The extension ID is unchanged; stored settings/history are retained when Chrome retains the installation.
-
-V3 never connects to the old native helper. The helper source and **Uninstall helper.cmd** remain only for existing v2 users; they are excluded from the Chrome release ZIP. Older helper downloads may need to be located manually in Downloads / UniFetch. Older releases remain available on GitHub.
-
-## Privacy and permissions
-
-Video links and download history stay in local Chrome storage. No analytics or external downloader service is used. YouTube/Googlevideo receive anonymous media requests. Temporary signed media data stays in the hidden engine document, not persistent history.
-
-- `storage`: preferences and download history.
-- `activeTab` and YouTube host access: capture the current video and display the page launcher.
-- `downloads`: save, cancel, and reveal downloaded files.
-- `sidePanel`: Chrome's side panel.
-- `offscreen`: continue downloading and merge tracks after the popup closes.
-- `declarativeNetRequestWithHostAccess`: set protocol headers for **UniFetch's own** YouTube media requests. Browsing-tab requests are not modified.
-- Googlevideo/API host access: fetch supported media directly.
-
-The YouTube player transform runs in an isolated sandbox with no extension APIs or network access. Libraries and their licenses are bundled in `UniFetch/vendor`; the included Mediabunny source is unmodified and licensed under MPL-2.0.
+Run **Uninstall helper.cmd** or **Uninstall Mac.command** to remove Chrome's helper registration. Downloaded videos are kept. You may then remove the extracted folder after closing Chrome.
 
 ## Development
 
-Node.js 22+ is only needed to develop or rebuild the project:
-
-```powershell
+```text
 npm ci --ignore-scripts
-npm run build:vendor
 npm run check
 npm test
-npm run package
-npx playwright install chromium --no-shell
 npm run test:browser
 npm run test:engine
 npm run test:ui
+npm run package
 ```
 
-`TEST_BROWSER` can point to a Chrome for Testing executable. Browser tests use isolated profiles under `.tools/`; generated downloads go under `test-results/`. Test fixtures never ship in the user ZIP. `helper/` is legacy v2 code and is not part of the v3 runtime.
+Run the OS setup before `python scripts/native-protocol-test.py`. The release ZIP includes setup sources and bundled merger libraries, but excludes private configurations, generated runtimes, keys and state. Third-party notices and corresponding source are in `UniFetch/vendor`. See [architecture](DESIGN.md) and [test results](TEST-RESULTS.md).

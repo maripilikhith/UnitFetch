@@ -1,3 +1,13 @@
+# Version 4.0.0 — Local helper for Windows & Mac
+
+- Restore Chrome native messaging with a helper that starts automatically when needed.
+- Add one-time Windows and Apple Silicon/Intel Mac setup with private Python/Node dependencies and current yt-dlp.
+- Download directly to Downloads / UniFetch without a hosted service or tunnel; allow four concurrent fragments where supported.
+- Merge and validate video/audio locally, retain cancellation/history, and reveal files in Explorer or Finder.
+- Preserve automatic detection, bottom-right launcher, side panel and light/dark UI.
+- Ship a single Windows/Mac ZIP, exclude private state, and add multi-platform CI.
+- Chrome Load unpacked still requires the one-time helper setup. Source speed and YouTube availability are not guaranteed; the 256 MiB media cap remains.
+
 # Version 3.0.0 - Chrome-only edition
 
 - ZIP -> extract -> Load unpacked. No native helper or setup required.

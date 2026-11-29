@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UniFetch — Video downloader</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
+<body><main><header><a class="brand" href="/">↓ <span>UniFetch</span></a><span class="badge">ONLINE EDITION</span></header>
+<section class="intro"><p class="eyebrow">YOUR VIDEOS. READY TO SAVE.</p><h1>A link. A little more freedom.</h1><p>Paste a YouTube video link, choose a quality, and save it to your device.</p></section>
+<section class="card"><form id="connect"><label for="key">Service access key</label><div class="row"><input id="key" type="password" autocomplete="off" placeholder="Enter your private access key" required><button>Connect</button></div></form>
+<form id="find" hidden><label for="url">Video link</label><div class="row"><input id="url" type="url" placeholder="https://www.youtube.com/watch?v=…" required><button id="find-button">Find video →</button></div></form>
+<p id="status" role="status" aria-live="polite">Connect to your service to get started.</p>
+<article id="result" hidden><h2 id="title"></h2><p id="details"></p><label for="quality">Quality & format</label><select id="quality"></select><div class="row actions"><button id="download">Download video ↓</button><button id="cancel" class="secondary" hidden>Cancel</button></div><a id="save" class="save" hidden>Save completed video ↓</a></article></section>
+<footer><span id="connection">Private access · Encrypted connection</span><p>One download at a time · 256 MiB maximum · Public, finished videos only.</p><p>This temporary service is available while its host PC and tunnel are running. Save only videos you’re authorized to download.</p></footer>
+</main></body></html>

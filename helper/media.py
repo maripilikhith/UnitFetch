@@ -63,6 +63,9 @@ def shape_video(info):
             candidates = [f for f in audio if f.get('ext') in (('m4a', 'mp4') if ext == 'mp4' else ('webm',))]
             if not candidates:
                 continue
+            candidates = [f for f in candidates if (number(f.get('audio_channels')) or 2) <= 2 and str(f.get('acodec','')).startswith(('mp4a','aac','opus','vorbis'))]
+            if not candidates:
+                continue
             sound = max(candidates, key=lambda f:(number(f.get('language_preference')) or -1, number(f.get('abr')) or number(f.get('tbr')) or 0))
         selector = str(video['format_id']) + ('+' + str(sound['format_id']) if sound else '')
         height = int(video['height'])

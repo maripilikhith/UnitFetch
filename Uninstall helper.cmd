@@ -1,4 +1,4 @@
 @echo off
 cd /d "%~dp0"
-python helper\register.py --uninstall
+"%~dp0.tools\runtime\venv\Scripts\python.exe" "%~dp0helper\register.py" --uninstall
 pause

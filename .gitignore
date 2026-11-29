@@ -16,3 +16,7 @@ dist/
 .env.*
 !.env.example
 *.log
+
+UniFetch/service-config.json
+
+helper/host.sh
