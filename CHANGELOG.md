@@ -1,3 +1,11 @@
+# Version 4.0.1 — Download progress and throughput
+
+- Show combined video/audio percentage, downloaded/total size, remaining bytes, transfer speed and estimated time left.
+- Preserve progress between video and audio tracks; distinguish approximate totals and unknown source sizes.
+- Show combining as a separate phase instead of stale speed or ETA.
+- Use up to eight concurrent fragments where supported, with no application bandwidth cap. Direct HTTPS formats remain source-limited.
+- Reduce redundant helper state writes and update progress twice per second.
+
 # Version 4.0.0 — Local helper for Windows & Mac
 
 - Restore Chrome native messaging with a helper that starts automatically when needed.

@@ -110,7 +110,9 @@ async function refresh() {
 async function connect() {
   $('#connection').className='connection';$('#connection span').textContent='Connecting to helper...';
   try {
-    const connection=await request('CONNECT');$('#connection').className='connection ready';$('#connection span').textContent='Local helper connected';
+    const connection=await request('CONNECT');
+    if(connection.version!==APP_VERSION)throw new Error(`Update your helper to v${APP_VERSION}: run Setup Windows.cmd or Setup Mac.command from the latest download, then reload UniFetch.`);
+    $('#connection').className='connection ready';$('#connection span').textContent='Local helper connected';
     $('#helper-detail').textContent='Videos download directly to Downloads / UniFetch. Chrome starts the helper automatically.';
   }catch(error){$('#connection').className='connection error';$('#connection span').textContent='Helper setup needed';$('#helper-detail').textContent=error.message;}
 }

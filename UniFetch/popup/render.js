@@ -1,4 +1,4 @@
-import {duration,bytes,statusLabel,dateLabel} from '../utils/format-utils.js';
+import {duration,bytes,statusLabel,dateLabel,downloadDetails} from '../utils/format-utils.js';
 import {chooseFormat} from '../utils/video-context.js';
 
 export function node(tag,className,text) {
@@ -85,11 +85,17 @@ export function jobRow(job,{cancel,reveal,retry}) {
   }
   row.append(info);
   if(isActive(job)) {
+    const details=downloadDetails(job);
     const progress=node('progress');progress.max=100;progress.setAttribute('aria-label',`${job.title} download progress`);
-    if(Number.isFinite(job.progress))progress.value=job.progress;
+    if(details.progress!=null)progress.value=details.progress;
+    const summary=node('div','download-summary');summary.append(node('strong','download-percent',details.percent),node('span','download-size',details.size));
+    row.append(summary);
     row.append(progress);
-    const parts=[Number.isFinite(job.progress)?`${Math.round(job.progress)}% downloaded`:null,bytes(job.bytes),job.speed?`${bytes(job.speed)}/s`:null].filter(Boolean);
-    row.append(node('div','download-info',parts.join(' · ')||'Preparing the file…'));
+    const stats=node('dl','download-stats');
+    for(const [label,value] of [['Remaining',details.remaining],['Speed',details.speed],['Time left',details.eta]]){
+      const group=node('div');group.append(node('dt','',label),node('dd','',value));stats.append(group);
+    }
+    row.append(stats);
   } else row.append(node('p','hint',`${job.hostname||''} · ${dateLabel(job.createdAt)}`));
   if(job.error)row.append(node('p','download-error',job.error));
   return row;

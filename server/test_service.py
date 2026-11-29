@@ -23,7 +23,7 @@ class ServiceTests(unittest.TestCase):
         for key in (None,'wrong'):
             with self.request(body={'action':'ping'},key=key) as r:self.assertEqual(r.status,401)
         with self.request(body={'action':'ping'},key=app.KEY,origin='https://evil.example') as r:
-            self.assertEqual(json.load(r)['data']['version'],'4.0.0');self.assertIsNone(r.headers.get('Access-Control-Allow-Origin'))
+            self.assertEqual(json.load(r)['data']['version'],'4.0.1');self.assertIsNone(r.headers.get('Access-Control-Allow-Origin'))
     def test_url_and_selection_rejected(self):
         for payload in ({'action':'inspect','payload':{'url':'http://127.0.0.1/private'}},{'action':'download','payload':{'token':'forged','formatId':'best'}}):
             with self.request(body=payload,key=app.KEY) as r:self.assertEqual(r.status,400)

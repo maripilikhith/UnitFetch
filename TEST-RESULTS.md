@@ -1,3 +1,10 @@
+# UniFetch v4.0.1 progress verification — 29 November 2026
+
+- 19 JavaScript tests and 13 Python tests passed, including combined audio/video totals, exact versus estimated sizes, retries, unknown sizes and ETA formatting.
+- Chrome UI regression passed in light and dark themes and a 320px panel: percent, transferred/total, remaining, speed and time left; unknown totals remain indeterminate; merging clears speed/ETA.
+- Real v4.0.1 helper download passed with the popup closed. The 144p Blender sample produced a complete 14,544,507-byte MP4 with both tracks and 634.62 seconds of media in 12.351 seconds. Live combined-progress samples included 14%, 33%, 58% and 79%, each with total bytes, remaining bytes, speed and ETA. Input track bytes differ slightly from the final remuxed file size.
+- Up to eight fragments may download concurrently; direct HTTPS downloads have no app-level bandwidth cap. The elapsed test is not proof of a guaranteed speed improvement or maximum connection throughput.
+
 # UniFetch v4 verification — 29 November 2026
 
 This release uses a local Chrome native helper. The earlier browser-only v3 did not complete a live YouTube download and is not the v4 engine.

@@ -6,6 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'.tools/server-vendor'));sys.path.insert(0,str(ROOT/'helper'))
 import yt_dlp
 from media import youtube_url,shape_video,clean_error,safe_name
+from progress import track_sizes
 STATE=Path(os.environ.get('UNIFETCH_STATE',str(ROOT/'.tools/service-state'))).resolve();STATE.mkdir(parents=True,exist_ok=True)
 KEY_FILE=STATE/'access-key.txt'
 if not KEY_FILE.exists():KEY_FILE.write_text(secrets.token_urlsafe(32))
@@ -32,7 +33,7 @@ def execute(job,preview,choice):
     try:
         directory.mkdir()
         job['status']='downloading'
-        args=[sys.executable,str(ROOT/'server/worker.py'),preview['url'],choice['selector'],str(directory)]
+        args=[sys.executable,str(ROOT/'server/worker.py'),preview['url'],choice['selector'],str(directory),json.dumps(choice.get('tracks',[]))]
         process=subprocess.Popen(args,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0));job['process']=process
         timer=threading.Timer(600,stop_process,args=(process,));timer.start()
         try:
@@ -51,7 +52,7 @@ def execute(job,preview,choice):
             match=next((p for p in files if p.name.startswith(selector+'.')),None)
             if not match:raise RuntimeError('A required video or audio track was not downloaded.')
             ordered.append(match)
-        job['status']='processing';output=directory/('complete.'+choice['ext'])
+        job.update(status='processing',speed=None,eta=None,progress=100,remainingBytes=0);output=directory/('complete.'+choice['ext'])
         process=subprocess.Popen([shutil.which('node'),str(ROOT/'server/remux.mjs'),str(ordered[0]),str(ordered[-1]),str(output),choice['ext']],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0));job['process']=process
         result,detail=process.communicate(timeout=120)
         if job['cancel']:job['status']='cancelled';return
@@ -68,7 +69,7 @@ def execute(job,preview,choice):
         with LOCK:BUSY=False
 def command(action,payload):
     global BUSY
-    if action=='ping':return {'version':'4.0.0','mode':'service','engine':yt_dlp.version.__version__}
+    if action=='ping':return {'version':'4.0.1','mode':'service','engine':yt_dlp.version.__version__}
     if action=='inspect':
         url=youtube_url(payload.get('url'))
         with LOCK:
@@ -79,7 +80,7 @@ def command(action,payload):
             # HLS may contain MPEG-TS despite an .mp4 extension; this merger accepts ISO BMFF/WebM.
             video,selectors=service_video(info);token=secrets.token_urlsafe(24)
             video.update(engineToken=token,provider='youtube',url=url)
-            formats={f['id']:{'selector':selectors[f['id']],'ext':f['ext']} for f in video['formats'] if not f.get('filesize') or f['filesize']<=256*1024*1024}
+            formats={f['id']:{'selector':selectors[f['id']],'ext':f['ext'],'tracks':track_sizes(info.get('formats',[]),selectors[f['id']])} for f in video['formats'] if not f.get('filesize') or f['filesize']<=256*1024*1024}
             video['formats']=[f for f in video['formats'] if f['id'] in formats]
             if not formats:raise ValueError('No format fits the 256 MiB limit.')
             with LOCK:
@@ -140,7 +141,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Referrer-Policy','no-referrer')
             self.send_header('Content-Type',{'html':'text/html; charset=utf-8','js':'text/javascript; charset=utf-8','css':'text/css; charset=utf-8'}[name.split('.')[-1]])
             self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data);return
-        if self.path=='/health':return self.json(200,{'service':'UniFetch','version':'4.0.0'})
+        if self.path=='/health':return self.json(200,{'service':'UniFetch','version':'4.0.1'})
         if not self.authorized():return self.json(401,{'ok':False,'error':'Invalid service access key.'})
         identifier=self.path.removeprefix('/file/');job=JOBS.get(identifier)
         if not self.path.startswith('/file/') or not job or job['status']!='ready':return self.json(404,{'ok':False,'error':'File unavailable.'})

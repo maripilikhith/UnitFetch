@@ -10,7 +10,7 @@ async function collect(dir){for(const entry of await readdir(dir,{withFileTypes:
  const path=join(dir,entry.name);if(entry.isDirectory())await collect(path);else files[`${prefix}/${path.replaceAll('\\','/')}`]=new Uint8Array(await readFile(path));
 }}
 await collect('UniFetch');
-for(const path of ['Setup Windows.cmd','Setup Mac.command','Uninstall helper.cmd','Uninstall Mac.command','README.md','helper/setup-windows.ps1','helper/configure.py','helper/register.py','helper/native_host.py','helper/host.py','helper/media.py','helper/version.py','server/app.py','server/worker.py','server/remux.mjs','server/requirements.txt']){
+for(const path of ['Setup Windows.cmd','Setup Mac.command','Uninstall helper.cmd','Uninstall Mac.command','README.md','helper/setup-windows.ps1','helper/configure.py','helper/register.py','helper/native_host.py','helper/host.py','helper/media.py','helper/version.py','server/app.py','server/worker.py','server/progress.py','server/remux.mjs','server/requirements.txt']){
  const raw=await readFile(path);
  const bytes=path.endsWith('.command')?new TextEncoder().encode(raw.toString('utf8').replaceAll('\r\n','\n')):new Uint8Array(raw);
  files[`${prefix}/${path}`]=path.endsWith('.command')?[bytes,{os:3,attrs:0o100755<<16}]:bytes;

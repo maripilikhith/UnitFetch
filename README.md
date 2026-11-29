@@ -2,7 +2,7 @@
 
 A Chrome extension that detects the current YouTube video and downloads directly to your computer using a local helper. No hosting account, server, tunnel, or always-open terminal is needed after setup.
 
-[Download Windows + Mac ZIP](https://github.com/maripilikhith/UnitFetch/releases/download/v4.0.0/UniFetch-v4.0.0-Windows-Mac.zip) · [Releases](https://github.com/maripilikhith/UnitFetch/releases)
+[Download Windows + Mac ZIP](https://github.com/maripilikhith/UnitFetch/releases/download/v4.0.1/UniFetch-v4.0.1-Windows-Mac.zip) · [Releases](https://github.com/maripilikhith/UnitFetch/releases)
 
 ## Install once
 
@@ -20,9 +20,9 @@ After setup, Chrome starts the helper automatically. You can close the popup dur
 ## Features and speed
 
 - Automatic YouTube link detection, pasted links, bottom-right page button, and Chrome side panel.
-- White/light-blue and dark themes, quality choices, progress, speed, cancellation, and recent history.
+- White/light-blue and dark themes, quality choices, combined video/audio percentage, downloaded/total and remaining sizes, speed, estimated time left, cancellation, and recent history.
 - Public, finished YouTube videos with video and stereo audio, in MP4 or WebM.
-- Downloads travel directly from the source to your computer. There is no tunnel bandwidth limit or browser-to-server retransfer. Up to four media fragments can download concurrently when the source uses fragments.
+- Downloads travel directly from the source to your computer. There is no tunnel bandwidth limit or browser-to-server retransfer. Up to eight media fragments can download concurrently when the source uses fragments.
 - Direct MP4, WebM, M4V and MOV links still use Chrome's download manager.
 
 Actual speed depends on YouTube, your connection and the selected format; no fixed speed is guaranteed. This release keeps a **256 MiB combined media limit**, ten-minute source-download deadline, and two-minute merge deadline because its lossless merger buffers media in memory. Select lower quality for long videos.

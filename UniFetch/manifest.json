@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "UniFetch",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "description": "Detect YouTube videos and download directly with your local Windows or Mac helper.",
   "minimum_chrome_version": "120",
   "permissions": [

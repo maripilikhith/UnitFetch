@@ -47,7 +47,7 @@ jobs:
       - name: Install service dependencies
         run: python -m pip install -r server/requirements.txt
       - name: Test authenticated service and format selection
-        run: python -m unittest discover -s server -p test_service.py -v
+        run: python -m unittest discover -s server -p "test_*.py" -v
       - name: Package Chrome extension
         run: npm run package
       - name: Install isolated test browser
@@ -60,3 +60,5 @@ jobs:
         run: npm run test:engine
       - name: Test page detection and side panel
         run: npm run test:ui
+      - name: Test detailed download progress
+        run: node scripts/progress-ui-test.cjs

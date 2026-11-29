@@ -18,7 +18,7 @@ const {chromium}=require('playwright');
   const page=await context.newPage();await page.goto('chrome-extension://dglchdhjnkgalbimblbbpgbmofaicngj/popup/popup.html');
   await page.locator('#connection.ready').waitFor({timeout:90000});
   const response=await page.evaluate(()=>chrome.runtime.sendMessage({type:'CONNECT'}));
-  assert.equal(response.ok,true,response.error);assert.equal(response.data.mode,'native');assert.equal(response.data.version,'4.0.0');
+  assert.equal(response.ok,true,response.error);assert.equal(response.data.mode,'native');assert.equal(response.data.version,'4.0.1');
   console.log('PASS: real Chrome launched registered local helper on '+process.platform+'/'+process.arch);
  } finally {await context.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

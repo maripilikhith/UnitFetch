@@ -107,6 +107,11 @@ footer {padding:13px 22px;display:flex;justify-content:space-between;align-items
 .download-row h3 {font-size:12px;font-weight:600;line-height:1.5;margin:0 0 7px;overflow-wrap:anywhere}
 .download-info {font-size:10px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:8px}
 .download-row .hint {margin:6px 0 0;font-size:10px}
+.download-summary {display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin-top:12px;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.download-percent {color:var(--blue);font-weight:650}
+.download-stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:3px 0 0;padding:10px 0 2px;font-variant-numeric:tabular-nums}
+.download-stats dt {font-size:9px;color:var(--muted);margin-bottom:4px}
+.download-stats dd {margin:0;font-size:11px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
 .download-error {font-size:11px;color:var(--red);line-height:1.6;overflow-wrap:anywhere;margin:8px 0 0}
 progress {width:100%;height:4px;border:0;border-radius:4px;overflow:hidden;margin:11px 0 7px;accent-color:var(--blue)}
 progress::-webkit-progress-bar {background:var(--line)}

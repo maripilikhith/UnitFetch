@@ -9,7 +9,7 @@ chrome.runtime.connectNative=()=>{
  const emit=value=>listeners.forEach(fn=>fn(value));
  return {onMessage:{addListener:fn=>listeners.push(fn)},onDisconnect:{addListener:()=>{}},postMessage(message){
   queueMicrotask(()=>{const {action,payload={}}=message;let data={};
-  if(action==='ping')data={version:'4.0.0',mode:'native',activeIds:[...jobs].filter(([,j])=>j.status==='downloading').map(([id])=>id),jobs:[...jobs.values()]};
+  if(action==='ping')data={version:'4.0.1',mode:'native',activeIds:[...jobs].filter(([,j])=>j.status==='downloading').map(([id])=>id),jobs:[...jobs.values()]};
   else if(action==='has_preview')data={valid:true};
   else if(action==='inspect'){const id=new URL(payload.url).searchParams.get('v'),ext=id==='testWebm001'?'webm':'mp4';data={id,title:'Fixture '+id,engineToken:id,provider:'youtube',hostname:'youtube.com',duration:3,formats:[{id:'180-'+ext,ext,height:180,label:'180p'}]};}
   else if(action==='download'){

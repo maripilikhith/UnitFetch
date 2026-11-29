@@ -27,9 +27,11 @@ def update(identifier,**values):
     if not CLOSED.is_set():emit({'event':'job','job':job})
 def follow(identifier,server_id):
     job=engine.JOBS[server_id]
+    previous=None
     try:
         while job['status'] not in ('ready','failed','cancelled'):
-            update(identifier,status=job['status'],bytes=job.get('bytes',0),progress=job.get('progress'),speed=job.get('speed'),eta=job.get('eta'))
+            state={key:job.get(key) for key in ('status','bytes','totalBytes','remainingBytes','totalEstimated','progress','speed','eta','tracksComplete','trackCount')}
+            if state!=previous:update(identifier,**state);previous=state
             if CLOSED.wait(.5):engine.command('cancel',{'id':server_id})
         if job['status']!='ready':
             update(identifier,status=job['status'],error=job.get('error'),progress=None);return
@@ -38,11 +40,11 @@ def follow(identifier,server_id):
         filename=safe_name(JOBS[identifier]['title'])+'-'+identifier[:8]+'.'+job['ext'];destination=OUTPUT/filename
         if destination.exists():raise ValueError('The destination already exists.')
         shutil.move(str(job['file']),destination)
-        update(identifier,status='complete',filename=filename,_path=str(destination),bytes=destination.stat().st_size,progress=100,speed=None,eta=None,error=None)
+        update(identifier,status='complete',filename=filename,_path=str(destination),bytes=destination.stat().st_size,totalBytes=destination.stat().st_size,remainingBytes=0,totalEstimated=False,progress=100,speed=None,eta=None,error=None)
     except Exception as error:update(identifier,status='failed',error=clean_error(error))
     finally:MAPPINGS.pop(identifier,None)
 def command(action,payload):
-    if action=='ping':return {'version':'4.0.0','mode':'native','downloadDirectory':str(OUTPUT),'activeIds':list(MAPPINGS),'jobs':[public(j) for j in JOBS.values()]}
+    if action=='ping':return {'version':'4.0.1','mode':'native','downloadDirectory':str(OUTPUT),'activeIds':list(MAPPINGS),'jobs':[public(j) for j in JOBS.values()]}
     if action in ('inspect','has_preview'):return engine.command(action,payload)
     if action=='download':
         import uuid
