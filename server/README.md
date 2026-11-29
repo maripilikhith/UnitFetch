@@ -1,6 +1,6 @@
 # Download service
 
-Windows quick start: from the repository root, run `Start UniFetch Online.cmd`. Requires Python 3.11+, Node.js 22+. The launcher downloads a pinned, checksum-verified Cloudflare tunnel client on Windows. The first run installs `server/requirements.txt` into `.tools/server-vendor`; no global Python packages are changed. Stop the foreground launcher with Ctrl+C to terminate the service/tunnel it started.
+Optional online adapter (not used by the v4 extension): from the repository root, run `python server/start_online.py`. Requires Python 3.11+, Node.js 22+. The launcher downloads a pinned, checksum-verified Cloudflare tunnel client on Windows. The first run installs `server/requirements.txt` into `.tools/server-vendor`; no global Python packages are changed. Stop the foreground launcher with Ctrl+C to terminate the service/tunnel it started.
 
 For local use only:
 
