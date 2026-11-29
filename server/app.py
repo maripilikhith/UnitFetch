@@ -20,6 +20,12 @@ def service_video(info):
     info={**info,'formats':[f for f in info.get('formats',[]) if f.get('protocol') in ('https','http_dash_segments')]}
     return shape_video(info)
 def public(job):return {k:v for k,v in job.items() if k not in ('process','directory','file','cancel')}
+def stop_process(process):
+    if process.poll() is not None:return
+    if os.name=='nt':
+        # Python virtual-environment launchers can have a child interpreter.
+        subprocess.run(['taskkill','/PID',str(process.pid),'/T','/F'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+    else:process.kill()
 def execute(job,preview,choice):
     global BUSY
     directory=STATE/job['id'];job['directory']=directory
@@ -27,11 +33,11 @@ def execute(job,preview,choice):
         directory.mkdir()
         job['status']='downloading'
         args=[sys.executable,str(ROOT/'server/worker.py'),preview['url'],choice['selector'],str(directory)]
-        process=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0));job['process']=process
-        timer=threading.Timer(600,process.kill);timer.start()
+        process=subprocess.Popen(args,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0));job['process']=process
+        timer=threading.Timer(600,stop_process,args=(process,));timer.start()
         try:
             for line in process.stdout:
-                if job['cancel']:process.terminate();break
+                if job['cancel']:stop_process(process);break
                 try:job.update(json.loads(line))
                 except ValueError:pass
             code=process.wait()
@@ -46,7 +52,7 @@ def execute(job,preview,choice):
             if not match:raise RuntimeError('A required video or audio track was not downloaded.')
             ordered.append(match)
         job['status']='processing';output=directory/('complete.'+choice['ext'])
-        process=subprocess.Popen([shutil.which('node'),str(ROOT/'server/remux.mjs'),str(ordered[0]),str(ordered[-1]),str(output),choice['ext']],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0));job['process']=process
+        process=subprocess.Popen([shutil.which('node'),str(ROOT/'server/remux.mjs'),str(ordered[0]),str(ordered[-1]),str(output),choice['ext']],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0));job['process']=process
         result,detail=process.communicate(timeout=120)
         if job['cancel']:job['status']='cancelled';return
         if process.returncode:raise RuntimeError('The selected tracks could not be merged. Choose another format.')
@@ -56,7 +62,7 @@ def execute(job,preview,choice):
     except Exception as error:job.update(status='cancelled' if job['cancel'] else 'failed',error=clean_error(error))
     finally:
         process=job.pop('process',None)
-        if process and process.poll() is None:process.kill();process.wait()
+        if process and process.poll() is None:stop_process(process);process.wait()
         for file in directory.iterdir() if directory.exists() else []:
             if file!=job.get('file'):file.unlink(missing_ok=True)
         with LOCK:BUSY=False
@@ -99,7 +105,7 @@ def command(action,payload):
     if action=='state':return public(job)
     if action=='cancel':
         job['cancel']=True
-        if job.get('process'):job['process'].terminate()
+        if job.get('process'):stop_process(job['process'])
         return {'ok':True}
     raise ValueError('Unknown service action.')
 class Handler(BaseHTTPRequestHandler):

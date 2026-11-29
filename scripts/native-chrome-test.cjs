@@ -1,8 +1,16 @@
-const path=require('node:path'),assert=require('node:assert/strict');
+const path=require('node:path'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os');
 const {chromium}=require('playwright');
 (async()=>{
- const root=path.resolve('UniFetch');
- const context=await chromium.launchPersistentContext(path.resolve('.tools/profiles/native-handshake-'+Date.now()),{
+ const root=path.resolve('UniFetch'),profile=path.resolve('.tools/profiles/native-handshake-'+Date.now());
+ if(process.platform==='darwin') {
+  // On macOS user-level native manifests live inside the chosen user-data directory.
+  // Validate the installed default registration, then mirror it into this isolated test profile.
+  const installed=path.join(os.homedir(),'Library/Application Support/Google/ChromeForTesting/NativeMessagingHosts/com.unifetch.downloader.json');
+  const manifest=JSON.parse(fs.readFileSync(installed,'utf8'));assert.equal(manifest.path,path.resolve('helper/host.sh'));
+  fs.mkdirSync(path.join(profile,'NativeMessagingHosts'),{recursive:true});
+  fs.copyFileSync(installed,path.join(profile,'NativeMessagingHosts/com.unifetch.downloader.json'));
+ }
+ const context=await chromium.launchPersistentContext(profile,{
   headless:true,executablePath:process.env.TEST_BROWSER||chromium.executablePath(),ignoreDefaultArgs:['--disable-extensions'],
   args:['--load-extension='+root,'--disable-extensions-except='+root]
  });

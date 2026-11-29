@@ -11,7 +11,9 @@ This release uses a local Chrome native helper. The earlier browser-only v3 did 
 - Automatic current-video detection, bottom-right launcher, real Chrome side panel, navigation following, popup shortcut, synchronized themes and 320px layout.
 - Shared engine auth/URL/format/file-validation regressions, including rejecting HLS payloads mislabeled MP4 and unsupported multichannel audio.
 
-The current engine previously completed the public Blender Big Buck Bunny sample aqz-KE-bpKQ on 25 November: 14,544,507-byte MP4, both tracks, 634.62458 seconds. That test covered the local engine and an HTTPS web adapter; the final native-helper path is checked separately before release.
+The final native path completed the same sample on 29 November through real Chrome native messaging with the popup closed: **14,544,507 bytes, 634.62458 seconds, both tracks, 13.573 seconds elapsed** from download start through local save. This is one observed run, not a speed guarantee.
+
+The current engine previously completed the public Blender Big Buck Bunny sample aqz-KE-bpKQ on 25 November: 14,544,507-byte MP4, both tracks, 634.62458 seconds. That test covered the local engine and an HTTPS web adapter; the final native-helper result is reported above.
 
 ## Platform scope
 

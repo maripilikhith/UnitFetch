@@ -29,7 +29,7 @@ def register():
         for registry_path in KEYS:
             with winreg.CreateKey(winreg.HKEY_CURRENT_USER,registry_path) as key: winreg.SetValueEx(key,'',0,winreg.REG_SZ,str(native_manifest))
     elif sys.platform=='darwin':
-        for folder in ('Google/Chrome','Google/Chrome for Testing','Chromium'):
+        for folder in ('Google/Chrome','Google/ChromeForTesting','Chromium'):
             target=Path.home()/'Library/Application Support'/folder/'NativeMessagingHosts'/native_manifest.name
             target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(native_manifest,target)
     else:raise RuntimeError('This installer supports Windows and macOS.')
@@ -38,7 +38,7 @@ def register():
 def unregister():
     target=str(ROOT/'com.unifetch.downloader.json')
     if os.name!='nt':
-        for folder in ('Google/Chrome','Google/Chrome for Testing','Chromium'):
+        for folder in ('Google/Chrome','Google/ChromeForTesting','Chromium'):
             manifest=Path.home()/'Library/Application Support'/folder/'NativeMessagingHosts/com.unifetch.downloader.json'
             if manifest.exists() and json.loads(manifest.read_text(encoding='utf-8')).get('path')==str(ROOT/'host.sh'):manifest.unlink()
         print('Helper registration removed. Downloaded videos were kept.');return
